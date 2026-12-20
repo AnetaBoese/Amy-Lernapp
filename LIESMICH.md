@@ -1,0 +1,6 @@
+# Velvor
+Lernspiel für die 6. Klasse. Läuft ohne Server und offline.
+
+**Online stellen (GitHub Pages):** alle Dateien direkt ins Repository laden, dann Settings → Pages → Branch `main`, Ordner `/ (root)`.
+
+**Ändern:** Aufgaben in `inhalte.js`, Zahlen für Leben, Schaden und Heilung oben in `regeln.js`, Bilder in `grafiken.js`.
