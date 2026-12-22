@@ -189,6 +189,19 @@ window.ERKLAER = [
       `<p>${ok}</p><p>Starker Wind vom Meer drückt das Wasser gegen die Küste. Weil die Nordsee flach ist, staut es sich hoch: <b>Windstau</b>. Kommt das mit einer Flut zusammen, ist es eine Sturmflut. Bei einer Springflut (Vollmond, Neumond) ist es noch gefährlicher.</p><p>Der Deich ist zum Meer hin flach, damit die Wellen langsam auslaufen und ihn nicht zerschlagen.</p><p class="leise">Die Zahlen sind vereinfacht.</p>`]; },
   check: ['Wann ist eine Sturmflut am gefährlichsten?', ['Bei starkem Wind zur Springflut', 'Bei Windstille und Ebbe', 'Bei Nebel'], 'Windstau plus besonders hohe Flut.'] },
 
+{ id: 'x-gradnetz', fach: 'Erdkunde', titel: 'Das Gradnetz der Erde', frage: 'Wie gibt man jedem Ort auf der Erde eine Adresse?', themen: ['k-gradnetz', 'k-asien'],
+  regler: [['b', 'Breite (Süd − bis Nord +)', -80, 80, 50, 5], ['l', 'Länge (West − bis Ost +)', -180, 180, 10, 5]],
+  knoepfe: [['=', [['b=50;l=10', 'Frankfurt'], ['b=40;l=-75', 'New York'], ['b=35;l=140', 'Tokio'], ['b=-35;l=20', 'Kapstadt'], ['b=55;l=40', 'Moskau']]]],
+  zeig(v) { const b = v.b, l = v.l, x = 200 + l / 180 * 200, y = 100 - b / 90 * 100; let s = `<rect width="400" height="200" fill="#8fd0dc"/><path d="${KARTEN.welt}" fill="#ffd96b" stroke="#c9a23a" stroke-width=".6"/>`;
+    for (let g = -150; g <= 180; g += 30) s += `<path d="M${200 + g / 180 * 200} 0V200" stroke="${INK}" stroke-width="${g ? .6 : 2.5}" opacity="${g ? .35 : .9}"/>`;
+    for (let g = -60; g <= 60; g += 30) s += `<path d="M0 ${100 - g / 90 * 100}H400" stroke="${g ? INK : '#d81b6a'}" stroke-width="${g ? .6 : 2.5}" opacity="${g ? .35 : .9}"/>`;
+    s += `<path d="M${x} 0V200M0 ${y}H400" stroke="#d81b6a" stroke-width="1.5" stroke-dasharray="4 3"/><circle cx="${x}" cy="${y}" r="7" fill="#d81b6a" stroke="#fff" stroke-width="3"/><text x="203" y="196" ${T} font-size="11">0°</text><text x="4" y="96" ${T} font-size="11" fill="#d81b6a">Äquator</text>`;
+    const std = l / 15, h = (12 + std + 24) % 24, uhr = `${Math.floor(h)}:${String(Math.round((h % 1) * 60)).padStart(2, '0')}`;
+    const ort = `${Math.abs(b)}° ${b > 0 ? 'N' : b < 0 ? 'S' : ''}, ${Math.abs(l)}° ${l > 0 ? 'O' : l < 0 ? 'W' : ''}`.replace(/ ,/g, ',').trim();
+    return [svg(400, 200, s, 'Weltkarte mit Gradnetz und einem Punkt'),
+      `<p class="gross">${ort}</p><p><b>Breite:</b> Wie weit nördlich (N) oder südlich (S) vom <b>Äquator</b>? Höchstens 90°, das sind die Pole.</p><p><b>Länge:</b> Wie weit östlich (O) oder westlich (W) vom <b>Nullmeridian</b> durch London? Höchstens 180°.</p><p>Beides zusammen ist die Adresse eines Ortes, wie bei einem Spielbrett.</p><p><b>Sonnenzeit:</b> Wenn die Sonne über London am höchsten steht (12 Uhr Mittag), ist es hier nach der Sonne etwa <b>${uhr} Uhr</b>. Pro 15° nach Osten ist es eine Stunde später, nach Westen eine Stunde früher. Die echten Zeitzonen folgen oft Ländergrenzen, deshalb weicht die Uhrzeit etwas ab.</p>`]; },
+  check: ['Wie viele Grad liegen zwischen zwei Zeitzonen?', ['15°', '24°', '1°'], '360° : 24 Stunden = 15°.'] },
+
 /* ===================== BIO ===================== */
 { id: 'x-klassen', fach: 'Bio', titel: 'Vom Wasser an Land', frage: 'Warum sehen die Wirbeltierklassen so verschieden aus?', themen: ['b-klassen', 'b-lurche', 'b-voegel', 'b-fische'],
   knoepfe: [['k', [[0, 'Fische'], [1, 'Amphibien'], [2, 'Reptilien'], [3, 'Vögel'], [4, 'Säugetiere']]]], start: { k: 1 },

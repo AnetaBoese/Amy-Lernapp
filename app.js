@@ -195,7 +195,7 @@ const A = {
   jetzt(x) { const [f, i] = x.split('|'); P.jetzt[f] = +i; sichern(); const y = scrollY; geh('fach', f); scrollTo(0, y); },
   nav: (x, b) => b?.dataset.y ? geh(x, b.dataset.y) : geh(x),
   erk(x, b) { erkZurueck = b?.dataset.z || (ansicht === 'erklaer' ? erkZurueck : ansicht === 'welt' ? 'verstehen' : ansicht); erkZurueckX = b?.dataset.y || ''; if (S?.fertig && S.m === 'level') { erkZurueck = 'thema'; erkZurueckX = S.x; } geh('erklaer', x); },
-  ek(x) { const [k, w] = x.split('|'); E.v[k] = isNaN(+w) ? w : +w; erkZeig(); },
+  ek(x) { const [k, w] = x.split('|'); if (k === '=') { for (const p of w.split(';')) { const [a, b] = p.split('='); E.v[a] = +b; const r = $('er-' + a); if (r) r.value = b; } E.v['='] = w; } else E.v[k] = isNaN(+w) ? w : +w; erkZeig(); },
   echeck(x) { if (E.zu !== null) return; const e = ERK[E.id], r = E.o[+x] === e.check[1][0]; E.zu = +x; E.dmg = G.antwort(P, e.id, r, heute()); sichern(); erkCheck(); }, thema: x => geh('thema', x),
   abbruch() { const m = S.m, x = S.x; m === 'level' || m === 'weg' ? geh('thema', x) : geh(m === 'vok' ? 'vokabeln' : m === 'diktat' || m === 'ueb' ? 'schreiben' : 'welt'); },
   tageskampf() { tagPruefen(); los('tag', tagesfragen()); },

@@ -94,6 +94,67 @@ erdkunde: [
     ['Wie ist das Klima in Westeuropa, zum Beispiel in Irland?', ['Mild und feucht: Seeklima', 'Sehr kalte Winter und heiße Sommer', 'Das ganze Jahr heiß und trocken'], 'Der Atlantik gleicht die Temperaturen aus.'],
     ['Warum sind die Winter in Moskau viel kälter als in London?', ['Moskau liegt weit weg vom Meer, das im Winter Wärme abgibt', 'Moskau liegt hoch in den Bergen', 'In Moskau scheint im Winter nie die Sonne'], 'Das Meer speichert Sommerwärme und gibt sie im Winter ab.'],
     ['Welcher ist der längste Fluss Europas?', ['Wolga', 'Donau', 'Rhein', 'Elbe'], 'Die Wolga fließt durch Russland ins Kaspische Meer.']] }],
+geschichte2: [
+  { id: 'g-rom1', name: 'Rom: Gründung und Republik', kurz: 'Romulus, Patrizier, Senat, Konsuln', regel: ['Der Sage nach gründete Romulus die Stadt Rom im Jahr 753 v. Chr. Er und sein Zwillingsbruder Remus sollen von einer Wölfin gesäugt worden sein.', 'Zuerst herrschten Könige. Um 509 v. Chr. vertrieben die Römer ihren König, und Rom wurde eine Republik.', 'In der Republik regierten jedes Jahr zwei gewählte Konsuln, beraten vom Senat.', 'Die reichen Familien hießen Patrizier, das einfache Volk Plebejer. Die Plebejer erkämpften sich nach und nach mehr Rechte.'], fragen: [
+    ['Wer soll Rom der Sage nach gegründet haben?', ['Romulus', 'Caesar', 'Augustus', 'Odysseus'], 'Laut Sage im Jahr 753 v. Chr.'],
+    ['Welches Tier soll Romulus und Remus gesäugt haben?', ['Eine Wölfin', 'Eine Bärin', 'Eine Ziege', 'Eine Löwin'], 'Die Wölfin ist bis heute ein Wahrzeichen Roms.'],
+    ['Was bedeutet „Republik“?', ['Der Staat ist eine Sache des Volkes, es gibt keinen König', 'Ein Kaiser herrscht allein', 'Die Priester regieren'], 'res publica heißt „öffentliche Sache“.'],
+    ['Wie viele Konsuln regierten gleichzeitig?', ['Zwei', 'Einer', 'Zehn', 'Hundert'], 'Zwei Konsuln für ein Jahr: So konnte keiner allein zu mächtig werden.'],
+    ['Wer waren die Plebejer?', ['Das einfache Volk', 'Die reichen Adelsfamilien', 'Die Sklaven', 'Die Priester'], 'Die Adelsfamilien hießen Patrizier.'],
+    ['Wie hieß die Versammlung erfahrener Männer, die die Konsuln beriet?', ['Senat', 'Polis', 'Pharao', 'Forum'], 'Das Forum war der Marktplatz und Mittelpunkt der Stadt.'],
+    ['Welcher Feldherr aus Karthago zog mit Elefanten über die Alpen gegen Rom?', ['Hannibal', 'Alexander', 'Perikles', 'Spartacus'], 'Das war im Zweiten Punischen Krieg, 218 v. Chr. Am Ende siegte Rom.'],
+    tipp('In welchem Jahr wurde Rom der Sage nach gegründet? (nur die Zahl)', ['753'], 'Merkspruch: „Sieben, fünf, drei – Rom schlüpft aus dem Ei.“')] },
+  { id: 'g-rom2', name: 'Rom: Kaiserzeit und Ende', kurz: 'Caesar, Augustus, Limes, 476', regel: ['Julius Caesar wurde sehr mächtig und 44 v. Chr. im Senat ermordet.', 'Sein Großneffe Augustus wurde der erste römische Kaiser. Damit endete die Republik.', 'Das Reich reichte rund ums Mittelmeer. Der Limes schützte die Grenze in Germanien, auch durch Hessen (Saalburg).', 'Römische Straßen, Städte, Bäder und die lateinische Sprache verbreiteten sich: Romanisierung. 476 n. Chr. endete das Weströmische Reich.'], fragen: [
+    ['Was geschah 44 v. Chr. mit Julius Caesar?', ['Er wurde im Senat ermordet', 'Er wurde zum Pharao gekrönt', 'Er gründete Rom', 'Er überquerte die Alpen mit Elefanten'], 'Senatoren fürchteten, dass er König werden wollte.'],
+    ['Wer war der erste römische Kaiser?', ['Augustus', 'Caesar', 'Nero', 'Romulus'], 'Caesar war nie Kaiser, sein Name wurde aber zum Titel („Kaiser“).'],
+    ['Was war der Limes?', ['Ein befestigter Grenzwall des Römischen Reiches', 'Ein römisches Bad', 'Ein Gott der Römer', 'Ein Wagenrennen'], 'In Hessen kann man das nachgebaute Kastell Saalburg besuchen.'],
+    ['Was ist ein Aquädukt?', ['Eine Wasserleitung, oft auf hohen Bögen', 'Ein Theater', 'Ein Kriegsschiff', 'Ein Tempel für Jupiter'], 'So kam frisches Wasser in die Städte, für Brunnen und Bäder.'],
+    ['Was bedeutet „Romanisierung“?', ['Andere Völker übernahmen römische Sprache und Lebensweise', 'Rom wurde zerstört', 'Die Römer lernten Griechisch', 'Rom bekam einen König'], 'Darum stecken in vielen Sprachen lateinische Wörter, auch im Deutschen: Mauer von murus.'],
+    ['Wann endete das Weströmische Reich?', ['476 n. Chr.', '753 v. Chr.', '44 v. Chr.', '1492'], 'Ein germanischer Heerführer setzte den letzten Kaiser ab.'],
+    ['Welche Religion wurde im Römischen Reich später zur Staatsreligion?', ['Das Christentum', 'Der Glaube an Re und Osiris', 'Der Buddhismus'], 'Zuerst wurden Christen verfolgt, Ende des 4. Jahrhunderts wurde ihr Glaube Staatsreligion.'],
+    ordnen('Bringe in die richtige Reihenfolge.', ['Gründung Roms (Sage)', 'Rom wird Republik', 'Caesar wird ermordet', 'Ende des Weströmischen Reiches'], '753 v. Chr., um 509 v. Chr., 44 v. Chr., 476 n. Chr.')] }],
+englisch2: [
+  { id: 'e-some', name: 'some und any', kurz: 'some, any, no und ihre Zusammensetzungen', regel: ['some steht in bejahten Sätzen: I have some apples.', 'any steht in Fragen und verneinten Sätzen: Have you got any apples? I haven’t got any.', 'Bei Angeboten und Bitten steht some: Would you like some tea?', 'Genauso: somebody, anybody, nobody, something, anything, nothing.'], fragen: [
+    ['I’ve got ___ sweets. Do you want one?', ['some', 'any', 'no one', 'anything'], 'Bejahter Satz: some.'],
+    ['Have you got ___ brothers or sisters?', ['any', 'some', 'nobody', 'something'], 'In Fragen steht meist any.'],
+    ['There isn’t ___ milk in the fridge.', ['any', 'some', 'no', 'nothing'], 'Verneinung mit not: any. Ohne not ginge: There is no milk.'],
+    ['Would you like ___ cake?', ['some', 'any', 'nothing', 'anybody'], 'Angebote mit some, weil man ein Ja erwartet.'],
+    ['I can’t find my keys ___.', ['anywhere', 'somewhere', 'nowhere', 'everywhere'], 'Verneinung mit can’t: anywhere.'],
+    ['Is there ___ at home?', ['anybody', 'somebody', 'nobody', 'something'], 'Frage nach einer Person: anybody.'],
+    tipp('Setze ein: „___ knocked at the door, but I didn’t see who.“ (somebody oder anybody)', ['somebody', 'someone'], 'Bejahter Satz: somebody.')] },
+  { id: 'e-modal', name: 'Hilfsverben', kurz: 'could, have to, must, might, be able to', regel: ['could = konnte (oder: könnte). Für die Zukunft: will be able to.', 'have to = müssen. don’t have to = nicht müssen.', 'mustn’t = nicht dürfen. Das ist eine Falle: mustn’t heißt nicht „nicht müssen“!', 'might = vielleicht: It might rain. Shall I …? = Soll ich …?'], fragen: [
+    ['When I was five, I ___ swim.', ['could', 'can', 'have to', 'might'], 'Fähigkeit in der Vergangenheit: could.'],
+    ['You ___ use your phone during the test. It’s forbidden!', ['mustn’t', 'don’t have to', 'might', 'could'], 'Verboten = mustn’t.'],
+    ['It’s Saturday. I ___ get up early.', ['don’t have to', 'mustn’t', 'can’t to', 'haven’t'], 'Ich muss nicht, darf aber: don’t have to.'],
+    ['Take an umbrella. It ___ rain later.', ['might', 'must', 'has to', 'could to'], 'Vielleicht: might.'],
+    ['___ I open the window?', ['Shall', 'Will', 'Do', 'Have'], 'Angebot: Shall I …?'],
+    ['Next year I ___ drive a car. (können)', ['won’t be able to', 'can’t', 'couldn’t', 'mustn’t'], 'Für die Zukunft: will be able to, verneint won’t be able to.'],
+    tipp('Setze ein: „She ___ to wear a school uniform.“ (muss)', ['has'], 'he/she/it: has to.')] }],
+erdkunde2: [
+  { id: 'k-wirtschaft', name: 'Wirtschaft und Verkehr in Europa', kurz: 'Tourismus, Landwirtschaft, Rohstoffe, Verkehr', regel: ['Am Mittelmeer wachsen Oliven, Zitrusfrüchte und Wein. Im trockenen Sommer muss oft bewässert werden.', 'Viele Menschen machen Urlaub am Mittelmeer und in den Alpen. Massentourismus bringt Geld und Arbeit, aber auch Müll, Verkehr und Wassermangel.', 'Im Norden (Schweden, Finnland) ist Holz ein wichtiger Rohstoff. Unter der Nordsee liegen Erdöl und Erdgas.', 'Fossile Rohstoffe sind endlich. Wind, Sonne und Wasser sind erneuerbare Energien.'], fragen: [
+    ['Welche Früchte sind typisch für die Landwirtschaft am Mittelmeer?', ['Oliven und Zitronen', 'Kartoffeln und Rüben', 'Bananen und Kakao', 'Roggen und Hafer'], 'Sie vertragen heiße, trockene Sommer.'],
+    ['Warum müssen viele Felder am Mittelmeer bewässert werden?', ['Weil es im Sommer kaum regnet', 'Weil es zu viel regnet', 'Weil der Boden gefroren ist'], 'Mittelmeerklima: heiße, trockene Sommer, milde, feuchte Winter.'],
+    ['Was ist ein Nachteil von Massentourismus?', ['Viel Müll, Verkehr und Wasserverbrauch', 'Mehr Arbeitsplätze', 'Mehr Einnahmen für Hotels'], 'Die anderen beiden sind Vorteile.'],
+    ['Wodurch fahren Züge zwischen Frankreich und England?', ['Durch einen Tunnel unter dem Ärmelkanal', 'Über eine Brücke über die Nordsee', 'Gar nicht, es gibt nur Fähren'], 'Der Eurotunnel wurde 1994 eröffnet.'],
+    ['Welcher Rohstoff ist in Schweden und Finnland besonders wichtig?', ['Holz', 'Baumwolle', 'Kaffee', 'Kakao'], 'Dort gibt es riesige Nadelwälder.'],
+    ['Was ist eine erneuerbare Energie?', ['Windkraft', 'Erdöl', 'Kohle', 'Erdgas'], 'Wind geht nicht aus, Erdöl schon.'],
+    ['Welche Stadt hat den größten Seehafen Europas?', ['Rotterdam', 'Hamburg', 'Paris', 'Wien'], 'Rotterdam liegt in den Niederlanden an der Rheinmündung.']] },
+  { id: 'k-gradnetz', name: 'Das Gradnetz', kurz: 'Breitenkreise, Längenhalbkreise, Zeitzonen', regel: ['Breitenkreise laufen parallel zum Äquator (0°) bis zu den Polen (90° Nord oder Süd).', 'Längenhalbkreise (Meridiane) laufen von Pol zu Pol. Der Nullmeridian geht durch Greenwich in London. Von dort zählt man bis 180° Ost oder West.', 'Jeder Ort hat eine Adresse aus Breite und Länge, zum Beispiel Frankfurt am Main: etwa 50° N, 9° O.', 'Die Erde dreht sich in 24 Stunden um 360°, also 15° pro Stunde. Deshalb gibt es Zeitzonen.'], fragen: [
+    ['Welcher Breitenkreis teilt die Erde in Nord- und Südhalbkugel?', ['Der Äquator', 'Der Nullmeridian', 'Der Polarkreis'], 'Der Äquator hat 0° Breite.'],
+    ['Durch welche Stadt verläuft der Nullmeridian?', ['London (Greenwich)', 'Paris', 'Rom', 'Berlin'], 'Darauf einigte man sich 1884.'],
+    ['Welche Breite haben die Pole?', ['90°', '0°', '180°', '45°'], 'Nordpol: 90° N, Südpol: 90° S.'],
+    ['Wie viel Grad dreht sich die Erde in einer Stunde?', ['15°', '24°', '360°', '1°'], '360° : 24 Stunden = 15° pro Stunde.'],
+    ['In Deutschland ist es 12 Uhr. Ist es in New York früher oder später am Tag?', ['Früher, dort ist es erst Vormittag', 'Später, dort ist schon Abend', 'Genauso spät'], 'Die Sonne geht im Osten auf. Im Westen ist es noch früher. Meist sind es 6 Stunden Unterschied.'],
+    ['Frankfurt liegt bei etwa 50° N und 9° O. Was bedeutet „O“?', ['Östlich des Nullmeridians', 'Oberhalb des Äquators', 'Ozean'], 'N oder S sagt die Breite, O oder W die Länge.'],
+    tipp('Wie viele Grad Länge zählt man vom Nullmeridian höchstens nach Osten?', ['180', '180°'], 'Bis 180° Ost und 180° West, das ist derselbe Meridian.')] },
+  { id: 'k-asien', name: 'Russland und Nordasien', kurz: 'Sibirien, Taiga, Baikalsee, Aralsee', regel: ['Russland ist das größte Land der Erde. Es reicht von Europa bis an den Pazifik und hat 11 Zeitzonen.', 'Sibirien hat sehr kalte, lange Winter. Der Boden ist dort oft das ganze Jahr gefroren (Dauerfrostboden).', 'Im Norden liegt die Tundra mit Moosen und Flechten, südlich davon die Taiga, ein riesiger Nadelwald.', 'Unter Sibirien liegen viele Bodenschätze wie Erdöl und Erdgas. Der Baikalsee ist der tiefste See der Welt.'], fragen: [
+    ['Welches ist das größte Land der Erde?', ['Russland', 'China', 'Kanada', 'USA'], 'Russland ist fast doppelt so groß wie Kanada.'],
+    ['Was ist Dauerfrostboden?', ['Boden, der das ganze Jahr gefroren bleibt', 'Ein Boden aus Eis am Meer', 'Ein besonders fruchtbarer Boden'], 'Im Sommer taut nur die oberste Schicht auf.'],
+    ['Wie heißt der riesige Nadelwald in Sibirien?', ['Taiga', 'Tundra', 'Steppe', 'Regenwald'], 'In der Tundra weiter nördlich wachsen kaum Bäume.'],
+    ['Welcher See ist der tiefste der Welt?', ['Baikalsee', 'Aralsee', 'Bodensee', 'Kaspisches Meer'], 'Er ist über 1600 Meter tief.'],
+    ['Warum ist der Aralsee größtenteils ausgetrocknet?', ['Seinen Zuflüssen wurde Wasser für Baumwollfelder entnommen', 'Ein Erdbeben hat ihn geleert', 'Es hat zu viel geschneit'], 'Ein Beispiel dafür, wie Menschen eine Landschaft zerstören können.'],
+    ['Welche Bahnstrecke verbindet Moskau mit dem Pazifik?', ['Die Transsibirische Eisenbahn', 'Der Orient-Express', 'Der Eurotunnel'], 'Sie ist über 9000 km lang, eine Fahrt dauert etwa eine Woche.'],
+    ['Wie viele Zeitzonen hat Russland?', ['11', '1', '3', '24'], 'Wenn in Moskau Morgen ist, ist im Osten schon Abend.']] }],
 bio: [
   { id: 'b-tiere', name: 'Tiere halten und pflegen', kurz: 'Artgerecht und verantwortungsvoll', regel: ['Artgerecht heißt: so, wie es den Bedürfnissen der Tierart entspricht.', 'Viele Tiere brauchen Artgenossen, zum Beispiel Meerschweinchen und Kaninchen.', 'Vor dem Kauf klären: Platz, Zeit, Kosten, Pflege im Urlaub, Allergien.', 'Ein Haustier ist eine Verantwortung für sein ganzes Leben.'], fragen: [
     ['Was bedeutet „artgerecht“?', ['So, wie es den Bedürfnissen der Tierart entspricht', 'So billig wie möglich', 'So, wie es dem Menschen gefällt'], 'Jede Art braucht anderes Futter, Platz und Gesellschaft.'],
@@ -107,7 +168,7 @@ bio: [
 const I = window.INHALTE, alt = {}; BASIS.faecher.forEach(f => f.themen.forEach(t => alt[t.id] = t));
 I.faecher.find(f => f.id === 'mathe').themen.push(alt['m-teilbar'], alt['m-winkel']);
 I.faecher.find(f => f.id === 'deutsch').themen.push(alt['d-fabel']);
-for (const [f, l] of Object.entries(NEU)) I.faecher.find(x => x.id === f).themen.push(...l);
+for (const [f, l] of Object.entries(NEU)) I.faecher.find(x => x.id === f.replace('2', '')).themen.push(...l);
 
 I.quelle = 'hessischen Lehrplan G9 für Klasse 6';
 I.kapitel = {
@@ -133,18 +194,18 @@ I.kapitel = {
     { n: 'Zukunft und if-Sätze', k: 'will, going to, if-Satz Typ 1', t: ['e-future'] },
     { n: 'Vergleichen und Beschreiben', k: 'Steigerung, Adjektiv oder Adverb', t: ['e-vergleich', 'e-adverb'] },
     { n: 'Relativsätze', k: 'who, which, that, contact clauses', t: ['e-relativ'] },
-    { n: 'some, any und Hilfsverben', k: 'some/any, could, have to, be able to', t: [] }],
+    { n: 'some, any und Hilfsverben', k: 'some/any, could, have to, be able to', t: ['e-some', 'e-modal'] }],
   geschichte: [
     { n: 'Einführung in Geschichte', k: 'Quellen, Zeitrechnung, Epochen', t: ['g-einf'] },
     { n: 'Urgeschichte', k: 'Altsteinzeit und Jungsteinzeit', t: ['g-alt', 'g-jung'] },
     { n: 'Ägypten', k: 'Hochkultur am Nil', t: ['g-nil', 'g-tod'] },
     { n: 'Griechenland', k: 'Leben in der Polis', t: ['g-griechen'] },
-    { n: 'Rom', k: 'Vom Dorf zum Weltreich', t: [] }],
+    { n: 'Rom', k: 'Vom Dorf zum Weltreich', t: ['g-rom1', 'g-rom2'] }],
   erdkunde: [
     { n: 'Die Nordsee', k: 'Küste, Gezeiten, Watt, Deiche, Nutzung', t: ['k-karte', 'k-gezeiten', 'k-watt', 'k-kueste', 'k-nutzung'] },
     { n: 'Europa im Überblick', k: 'Länder, Hauptstädte, Meere, Klima', t: ['k-europa'] },
-    { n: 'Wirtschaft und Verkehr in Europa', k: 'Tourismus, Landwirtschaft, Rohstoffe, Mobilität', t: [] },
-    { n: 'Gradnetz und Nordasien', k: 'Längen- und Breitengrade, Zeitzonen, Sibirien', t: [] }],
+    { n: 'Wirtschaft und Verkehr in Europa', k: 'Tourismus, Landwirtschaft, Rohstoffe, Mobilität', t: ['k-wirtschaft'] },
+    { n: 'Gradnetz und Nordasien', k: 'Längen- und Breitengrade, Zeitzonen, Sibirien', t: ['k-gradnetz', 'k-asien'] }],
   bio: [
     { n: 'Wirbeltiere und Säugetiere', k: 'Die fünf Klassen, Skelett, Merkmale', t: ['b-klassen', 'b-skelett'] },
     { n: 'Fische', k: 'Angepasst an das Leben im Wasser', t: ['b-fische'] },
