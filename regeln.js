@@ -18,7 +18,7 @@ const R = {
 };
 const tag = (d = new Date()) => [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-');
 const plus = (t, n) => { const [y, m, d] = t.split('-').map(Number); return tag(new Date(y, m - 1, d + n, 12)); };
-const neu = () => ({ v: 1, hp: R.LEBEN, max: R.LEBEN, stufe: 1, schild: 1, lerntage: 0, serie: 0, zuletzt: '', geprueft: '', fehltage: 0, pause: '', heute: { tag: '', schaden: 0, ids: {}, kampf: 0, text: 0 }, q: {}, sterne: {}, waechter: {}, vok: [], siege: 0, texte: {} });
+const neu = () => ({ v: 1, hp: R.LEBEN, max: R.LEBEN, stufe: 1, schild: 1, lerntage: 0, serie: 0, zuletzt: '', geprueft: '', fehltage: 0, pause: '', heute: { tag: '', schaden: 0, ids: {}, kampf: 0, text: 0 }, q: {}, sterne: {}, waechter: {}, vok: [], siege: 0, texte: {}, jetzt: {} });
 
 // Holt alle Tage nach, die seit dem letzten Öffnen vergangen sind.
 function tageswechsel(P, heute) {

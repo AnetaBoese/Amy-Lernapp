@@ -25,6 +25,7 @@ function pruef(o) {
   for (const [k, v] of Object.entries(o.q || {})) if (idOk(k) && v) p.q[k] = { b: zahl(v.b, 0, 5, 0), d: tagOk(v.d), f: tagOk(v.f) };
   for (const [k, v] of Object.entries(o.sterne || {})) if (idOk(k)) p.sterne[k] = zahl(v, 0, 3, 0);
   for (const k in o.waechter || {}) if (idOk(k)) p.waechter[k] = 1;
+  for (const [k, v] of Object.entries(o.jetzt || {})) if (KAP[k]) p.jetzt[k] = zahl(v, 0, KAP[k].length - 1, 0);
   for (const v of (Array.isArray(o.vok) ? o.vok : []).slice(0, 2000)) if (Array.isArray(v) && v[0] && v[1]) p.vok.push([String(v[0]).slice(0, 120), String(v[1]).slice(0, 120)]);
   for (const [k, v] of Object.entries(o.texte || {})) if (idOk(k)) p.texte[k] = String(v).slice(0, 8000);
   return p;
@@ -35,15 +36,18 @@ function tagPruefen() { const b = G.tageswechsel(P, heute()); if (b.heilung || b
 
 /* ---------- Auswahl ---------- */
 const sterne = t => P.sterne[t] || 0;
-const fachFertig = f => f.themen.every(t => sterne(t.id) >= 1);
+const KAP = I.kapitel, jetzt = f => P.jetzt[f.id] ?? I.jetzt[f.id] ?? 0;
+const kapVon = id => { for (const f in KAP) { const i = KAP[f].findIndex(k => k.t.includes(id)); if (i >= 0) return i; } return 0; };
+const bisJetzt = f => KAP[f.id].slice(0, jetzt(f) + 1).flatMap(k => k.t);
+const fachFertig = f => bisJetzt(f).every(id => sterne(id) >= 1);
 const alleWaechter = () => I.faecher.every(f => P.waechter[f.id]);
-const offen = (f, i) => i === 0 || sterne(f.themen[i - 1].id) >= 1;
+const offen = (f, i) => kapVon(f.themen[i].id) <= jetzt(f);
 const wert = q => { const k = P.q[q.id]; return !k ? 1 : k.d <= heute() ? 0 : 2 + k.b; };
 const faellig = () => Object.keys(P.q).filter(i => Q[i] && P.q[i].d <= heute());
 function tagesfragen(n = 10) {
   const alt = mix(faellig()).sort((a, b) => P.q[a].b - P.q[b].b).slice(0, 6).map(i => Q[i]), da = new Set(alt.map(q => q.id));
   // neue Fragen reihum aus dem aktuellen Level jedes Fachs
-  const stapel = mix(I.faecher).map(f => { const i = f.themen.findIndex(t => sterne(t.id) < 2), th = f.themen[i < 0 ? Math.floor(Math.random() * f.themen.length) : i]; return mix(T[th.id].liste).filter(q => !da.has(q.id)).sort((a, b) => wert(a) - wert(b)); });
+  const stapel = mix(I.faecher).map(f => { const akt = KAP[f.id][jetzt(f)].t, bis = bisJetzt(f), wahl = akt.find(i => sterne(i) < 2) || bis.find(i => sterne(i) < 2) || (Math.random() < .5 && akt.length ? akt : bis)[Math.floor(Math.random() * (Math.random() < .5 && akt.length ? akt : bis).length)], th = T[wahl] || f.themen[0]; return mix(T[th.id].liste).filter(q => !da.has(q.id)).sort((a, b) => wert(a) - wert(b)); });
   const neu = []; for (let r = 0; neu.length + alt.length < n && r < 12; r++) for (const s of stapel) if (s[r] && neu.length + alt.length < n) neu.push(s[r]);
   return mix(alt.concat(neu));
 }
@@ -61,14 +65,20 @@ function welt() {
     + (voll ? `<p class="leise">Mehr Schaden geht heute nicht. Morgen bringt Üben auch mehr fürs Gedächtnis.</p>` : '') + (hp <= G.GRENZE && !al ? `<p class="leise">Besiege erst alle sechs Wächter, dann kommst du an Velvor heran.</p>` : '')
     + (speicherOk ? '' : `<div class="hinweis">Dein Fortschritt kann in diesem Browser gerade nicht gespeichert werden.</div>`);
   $('gebiete').innerHTML = I.faecher.map(f => { const ok = fachFertig(f), weg = P.waechter[f.id], akt = f.themen.findIndex(t => !sterne(t.id));
-    return `<section class="gebiet" style="background:${f.farbe}"><div class="w"><div><h2>${f.name}</h2><div class="level">${f.themen.map((t, i) => `<button data-a="thema" data-x="${t.id}" class="${!offen(f, i) ? 'zu' : i === akt ? 'jetzt' : ''}" aria-label="Level ${i + 1}: ${esc(t.name)}, ${sterne(t.id)} Sterne">${i + 1}<span>${'★'.repeat(sterne(t.id))}</span></button>`).join('')}</div></div><button class="waechter ${weg ? 'weg' : ok ? '' : 'zu'}" data-a="waechterinfo" data-x="${f.id}">${zeichne('waechter:' + f.waechter[0])}${weg ? 'Besiegt!' : esc(f.waechter[1])}</button></div></section>`; }).join('');
+    return `<section class="gebiet" style="background:${f.farbe}"><div class="w"><div><button class="fachkopf" data-a="fach" data-x="${f.id}"><h2>${f.name} ›</h2><span>Gerade: ${esc(KAP[f.id][jetzt(f)].n)}</span></button><div class="level">${f.themen.map((t, i) => `<button data-a="thema" data-x="${t.id}" class="${!offen(f, i) ? 'zu' : i === akt ? 'jetzt' : ''}" aria-label="Level ${i + 1}: ${esc(t.name)}, ${sterne(t.id)} Sterne">${i + 1}<span>${'★'.repeat(sterne(t.id))}</span></button>`).join('')}</div></div><button class="waechter ${weg ? 'weg' : ok ? '' : 'zu'}" data-a="waechterinfo" data-x="${f.id}">${zeichne('waechter:' + f.waechter[0])}${weg ? 'Besiegt!' : esc(f.waechter[1])}</button></div></section>`; }).join('');
 }
 
 /* ---------- Seiten ---------- */
 const zurueck = '<button data-a="nav" data-x="welt">Zurück</button>';
 const SEITEN = {
   thema(id) { const t = T[id], i = t.fach.themen.findIndex(x => x.id === id), zu = !offen(t.fach, i), m = t.fach.id === 'mathe';
-    return `${zurueck}<h1 style="margin-top:20px">${esc(t.name)}</h1><p class="leise">${esc(t.fach.name)}, Level ${i + 1}. ${esc(t.kurz)}</p>${zu ? `<p class="hinweis" style="margin-top:14px">Eigentlich kommt erst „${esc(t.fach.themen[i - 1].name)}“. Wenn ihr das Thema gerade in der Schule habt, kannst du trotzdem loslegen.</p>` : ''}${t.g ? `<div class="bild">${zeichne(t.g)}</div>` : ''}<ul class="regel">${t.regel.map(r => `<li>${tx(r, m)}</li>`).join('')}</ul>${ERKLAER.filter(e => e.themen.includes(id)).map(e => `<button class="erkknopf" data-a="erk" data-x="${e.id}" data-z="thema" data-y="${id}"><b>Verstehen:</b> ${esc(e.titel)}</button>`).join('')}<div class="reihe"><button class="haupt" data-a="level" data-x="${id}">Level spielen</button>${t.weg ? `<button data-a="weg" data-x="${id}">Rechenweg üben</button>` : ''}</div><p class="leise" style="margin-top:18px">1 Stern ab 60 %, 2 Sterne ab 80 %, 3 Sterne ab 95 % richtig.</p>`; },
+    return `${zurueck}<h1 style="margin-top:20px">${esc(t.name)}</h1><p class="leise">${esc(t.fach.name)}, Kapitel ${kapVon(id) + 1}: ${esc(KAP[t.fach.id][kapVon(id)].n)}. ${esc(t.kurz)}</p>${zu ? `<p class="hinweis" style="margin-top:14px">Dieses Kapitel kommt in der Schule erst später. Du kannst trotzdem schon üben. Wenn ihr es jetzt habt, markiere es auf der Seite „${esc(t.fach.name)}“.</p>` : ''}${t.g ? `<div class="bild">${zeichne(t.g)}</div>` : ''}<ul class="regel">${t.regel.map(r => `<li>${tx(r, m)}</li>`).join('')}</ul>${ERKLAER.filter(e => e.themen.includes(id)).map(e => `<button class="erkknopf" data-a="erk" data-x="${e.id}" data-z="thema" data-y="${id}"><b>Verstehen:</b> ${esc(e.titel)}</button>`).join('')}<div class="reihe"><button class="haupt" data-a="level" data-x="${id}">Level spielen</button>${t.weg ? `<button data-a="weg" data-x="${id}">Rechenweg üben</button>` : ''}</div><p class="leise" style="margin-top:18px">1 Stern ab 60 %, 2 Sterne ab 80 %, 3 Sterne ab 95 % richtig.</p>`; },
+  fach(id) { const f = I.faecher.find(x => x.id === id), j = jetzt(f);
+    return `${zurueck}<h1 style="margin-top:20px">${esc(f.name)}</h1><p class="leise">Kapitel nach dem ${esc(I.quelle)}. Die Reihenfolge an deiner Schule kann anders sein.${I.hinweis?.[id] ? ' ' + esc(I.hinweis[id]) : ''}</p>
+    <ol class="kapitel">${KAP[id].map((k, i) => { const st = k.t.map(x => sterne(x)), fertig = k.t.length && st.every(x => x >= 1), erk = ERKLAER.filter(e => e.themen.some(x => k.t.includes(x)));
+      return `<li class="${i === j ? 'jetzt' : i > j ? 'spaeter' : ''}"><div class="kopf"><b>${i + 1}. ${esc(k.n)}</b><span>${i === j ? 'Hier seid ihr gerade' : !k.t.length ? 'Kommt bald' : fertig ? 'Geschafft' : i < j ? 'Schon dran gewesen' : 'Kommt später'}</span></div><p class="leise">${esc(k.k)}</p>
+      ${k.t.length ? `<div class="reihe klein">${k.t.map(x => `<button data-a="thema" data-x="${x}">${esc(T[x].name)} <span class="st">${'★'.repeat(sterne(x)) || '·'}</span></button>`).join('')}${erk.map(e => `<button class="erkknopf mini" data-a="erk" data-x="${e.id}" data-z="fach" data-y="${id}">Verstehen: ${esc(e.titel)}</button>`).join('')}${k.schreiben ? '<button class="erkknopf mini" data-a="nav" data-x="schreiben">Zum Schreiben-Bereich</button>' : ''}</div>` : ''}
+      ${i !== j ? `<button class="markier" data-a="jetzt" data-x="${id}|${i}">Hier sind wir gerade</button>` : ''}</li>`; }).join('')}</ol>`; },
   verstehen() { const f = [...new Set(ERKLAER.map(e => e.fach))];
     return `<h1>Verstehen</h1><p class="leise">Hier siehst du, <b>warum</b> etwas so ist. Dreh an den Reglern und probier alles aus. Jede Erklärung hat am Ende eine Kontrollfrage.</p>${f.map(n => `<h2>${n}</h2>${ERKLAER.filter(e => e.fach === n).map(e => `<div class="zeile"><p>${esc(e.titel)}<span>${esc(e.frage)}</span></p><button data-a="erk" data-x="${e.id}">${P.q[e.id]?.b ? 'Nochmal' : 'Ansehen'}</button></div>`).join('')}`).join('')}`; },
   erklaer(id) { const e = ERK[id]; return `<button data-a="nav" data-x="${erkZurueck || 'verstehen'}" data-y="${erkZurueckX || ''}">Zurück</button><p class="leise" style="margin-top:20px">${esc(e.fach)}</p><h1>${esc(e.titel)}</h1><p class="efrage">${esc(e.frage)}</p>
@@ -181,6 +191,8 @@ const kopiere = async (s, info, feld) => { try { await navigator.clipboard.write
 
 /* ---------- Aktionen ---------- */
 const A = {
+  fach: x => geh('fach', x),
+  jetzt(x) { const [f, i] = x.split('|'); P.jetzt[f] = +i; sichern(); const y = scrollY; geh('fach', f); scrollTo(0, y); },
   nav: (x, b) => b?.dataset.y ? geh(x, b.dataset.y) : geh(x),
   erk(x, b) { erkZurueck = b?.dataset.z || (ansicht === 'erklaer' ? erkZurueck : ansicht === 'welt' ? 'verstehen' : ansicht); erkZurueckX = b?.dataset.y || ''; if (S?.fertig && S.m === 'level') { erkZurueck = 'thema'; erkZurueckX = S.x; } geh('erklaer', x); },
   ek(x) { const [k, w] = x.split('|'); E.v[k] = isNaN(+w) ? w : +w; erkZeig(); },
@@ -188,7 +200,7 @@ const A = {
   abbruch() { const m = S.m, x = S.x; m === 'level' || m === 'weg' ? geh('thema', x) : geh(m === 'vok' ? 'vokabeln' : m === 'diktat' || m === 'ueb' ? 'schreiben' : 'welt'); },
   tageskampf() { tagPruefen(); los('tag', tagesfragen()); },
   level(x) { los('level', mix(T[x].liste).sort((a, b) => wert(a) - wert(b)).slice(0, 10), { x }); },
-  waechterinfo(x) { const f = I.faecher.find(f => f.id === x); if (fachFertig(f)) return los('waechter', mix(f.themen.flatMap(t => T[t.id].liste)).slice(0, 8)); bericht = null; welt(); $('heute').insertAdjacentHTML('afterbegin', `<div class="hinweis" role="status"><b>${esc(f.waechter[1])} wartet noch.</b> Hol in jedem Level von ${esc(f.name)} mindestens einen Stern.</div>`); $('heute').scrollIntoView({ block: 'center' }); },
+  waechterinfo(x) { const f = I.faecher.find(f => f.id === x); if (fachFertig(f)) return los('waechter', mix(f.themen.flatMap(t => T[t.id].liste)).slice(0, 8)); bericht = null; welt(); $('heute').insertAdjacentHTML('afterbegin', `<div class="hinweis" role="status"><b>${esc(f.waechter[1])} wartet noch.</b> Hol in jedem Level von ${esc(f.name)} bis zum aktuellen Kapitel mindestens einen Stern.</div>`); $('heute').scrollIntoView({ block: 'center' }); },
   endkampf() { los('endkampf', mix(I.faecher.flatMap(f => mix(f.themen.flatMap(t => T[t.id].liste)).slice(0, 2)))); },
   weg(x) { los('weg', [1, 2, 3].map((_, i) => ({ a: 'weg', t: x, id: `w-${x}-${i}`, ...T[x].weg() })), { x }); },
   weiter() { Object.assign(S, { zu: null, letzt: 0, schritt: 0, falsch: 0, tipp: '', reihe: [], ein: '', diff: null }); S.i++; try { speechSynthesis.cancel(); } catch (e) {} misch(); runde(); },
