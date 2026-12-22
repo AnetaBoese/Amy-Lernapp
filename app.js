@@ -68,7 +68,12 @@ function welt() {
 const zurueck = '<button data-a="nav" data-x="welt">Zurück</button>';
 const SEITEN = {
   thema(id) { const t = T[id], i = t.fach.themen.findIndex(x => x.id === id), zu = !offen(t.fach, i), m = t.fach.id === 'mathe';
-    return `${zurueck}<h1 style="margin-top:20px">${esc(t.name)}</h1><p class="leise">${esc(t.fach.name)}, Level ${i + 1}. ${esc(t.kurz)}</p>${zu ? `<p class="hinweis" style="margin-top:14px">Eigentlich kommt erst „${esc(t.fach.themen[i - 1].name)}“. Wenn ihr das Thema gerade in der Schule habt, kannst du trotzdem loslegen.</p>` : ''}${t.g ? `<div class="bild">${zeichne(t.g)}</div>` : ''}<ul class="regel">${t.regel.map(r => `<li>${tx(r, m)}</li>`).join('')}</ul><div class="reihe"><button class="haupt" data-a="level" data-x="${id}">Level spielen</button>${t.weg ? `<button data-a="weg" data-x="${id}">Rechenweg üben</button>` : ''}</div><p class="leise" style="margin-top:18px">1 Stern ab 60 %, 2 Sterne ab 80 %, 3 Sterne ab 95 % richtig.</p>`; },
+    return `${zurueck}<h1 style="margin-top:20px">${esc(t.name)}</h1><p class="leise">${esc(t.fach.name)}, Level ${i + 1}. ${esc(t.kurz)}</p>${zu ? `<p class="hinweis" style="margin-top:14px">Eigentlich kommt erst „${esc(t.fach.themen[i - 1].name)}“. Wenn ihr das Thema gerade in der Schule habt, kannst du trotzdem loslegen.</p>` : ''}${t.g ? `<div class="bild">${zeichne(t.g)}</div>` : ''}<ul class="regel">${t.regel.map(r => `<li>${tx(r, m)}</li>`).join('')}</ul>${ERKLAER.filter(e => e.themen.includes(id)).map(e => `<button class="erkknopf" data-a="erk" data-x="${e.id}" data-z="thema" data-y="${id}"><b>Verstehen:</b> ${esc(e.titel)}</button>`).join('')}<div class="reihe"><button class="haupt" data-a="level" data-x="${id}">Level spielen</button>${t.weg ? `<button data-a="weg" data-x="${id}">Rechenweg üben</button>` : ''}</div><p class="leise" style="margin-top:18px">1 Stern ab 60 %, 2 Sterne ab 80 %, 3 Sterne ab 95 % richtig.</p>`; },
+  verstehen() { const f = [...new Set(ERKLAER.map(e => e.fach))];
+    return `<h1>Verstehen</h1><p class="leise">Hier siehst du, <b>warum</b> etwas so ist. Dreh an den Reglern und probier alles aus. Jede Erklärung hat am Ende eine Kontrollfrage.</p>${f.map(n => `<h2>${n}</h2>${ERKLAER.filter(e => e.fach === n).map(e => `<div class="zeile"><p>${esc(e.titel)}<span>${esc(e.frage)}</span></p><button data-a="erk" data-x="${e.id}">${P.q[e.id]?.b ? 'Nochmal' : 'Ansehen'}</button></div>`).join('')}`).join('')}`; },
+  erklaer(id) { const e = ERK[id]; return `<button data-a="nav" data-x="${erkZurueck || 'verstehen'}" data-y="${erkZurueckX || ''}">Zurück</button><p class="leise" style="margin-top:20px">${esc(e.fach)}</p><h1>${esc(e.titel)}</h1><p class="efrage">${esc(e.frage)}</p>
+    <div class="ebild" id="ebild"></div><div class="steuer">${(e.knoepfe || []).map(([k, l]) => `<div class="knoepfe" role="group">${l.map(([w, t]) => `<button data-a="ek" data-x="${k}|${w}" data-k="${k}" data-w="${w}">${tx(String(t), e.fach === 'Mathe')}</button>`).join('')}</div>`).join('')}${(e.regler || []).map(([k, l, a, b, st, sch]) => `<label for="er-${k}">${esc(l)}: <b id="er-${k}-w"></b></label><input type="range" id="er-${k}" data-ek="${k}" min="${a}" max="${b}" step="${sch || 1}" value="${st}">`).join('')}</div>
+    <div class="etext" id="etext"></div><h2>Kontrollfrage</h2><div id="echeck"></div>`; },
   vokabeln() { const n = P.vok.length, f = P.vok.filter(v => !P.q[vid(v)] || P.q[vid(v)].d <= heute()).length;
     return `<h1>Vokabeln</h1><p class="leise">Trag hier die neuen Wörter aus dem Unterricht ein. Sie kommen nach 1, 3, 7, 14 und 30 Tagen wieder dran.</p>
     <form id="vform"><label for="ven">Englisch</label><input id="ven" maxlength="120" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><label for="vde">Deutsch</label><input id="vde" maxlength="120" autocomplete="off"><div class="reihe" style="margin-top:14px"><button class="haupt">Eintragen</button></div></form>
@@ -87,7 +92,7 @@ const SEITEN = {
     <h2>Aufs Handy holen und sichern</h2><ul class="regel"><li>iPhone: in Safari auf Teilen tippen, dann „Zum Home-Bildschirm“. Android: im Chrome-Menü „App installieren“.</li><li>Erst installieren, dann lernen: Der Fortschritt bleibt dort, wo du spielst.</li></ul><label for="code">Sicherungscode</label><textarea id="code" autocomplete="off" spellcheck="false" style="min-height:90px;font-size:16px"></textarea><div class="reihe" style="margin-top:10px"><button data-a="codeholen">Meinen Code kopieren</button><button data-a="codeladen">Code einlösen</button></div><p id="cinfo" role="status" style="font-weight:800;margin-top:10px"></p><p class="leise">Einlösen ersetzt den Fortschritt auf diesem Gerät.</p>
     <p class="leise" style="margin-top:26px;font-size:15px">Aufgaben selbst geschrieben, nach üblichen Themen der 6. Klasse. Stand: ${I.stand}. Karten: Natural Earth.</p>`; }
 };
-function zeigSeite(name, x) { $('welt').hidden = true; $('nav').hidden = false; $('seite').hidden = false; $('seite').innerHTML = SEITEN[name](x); if (name === 'frei') woerter(); scrollTo(0, 0); }
+function zeigSeite(name, x) { $('welt').hidden = true; $('nav').hidden = false; $('seite').hidden = false; $('seite').innerHTML = SEITEN[name](x); if (name === 'frei') woerter(); if (name === 'erklaer') erkStart(x); scrollTo(0, 0); }
 function geh(n, x) { S = null; ansicht = n; seitenX = x; tagPruefen(); for (const b of $('nav').children) b.dataset.x === n ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
   if (n === 'welt') { $('seite').hidden = true; $('welt').hidden = $('nav').hidden = false; welt(); scrollTo(0, 0); } else zeigSeite(n, x); }
 let seitenX;
@@ -145,7 +150,7 @@ function werte(richtig, zu = richtig ? 1 : 0) { const q = S.l[S.i], wdh = S.i >=
 function ende() {
   const p = S.n ? S.ok / S.n : 0, R = $('seite'); let t = '', x = '', bildN = 'velvor', kn = `<button class="haupt" data-a="nav" data-x="welt">Zur Welt</button>`;
   if (S.m === 'tag') { if (!P.heute.kampf) S.dmg += G.schaden(P, G.RUNDE, heute()); P.heute.kampf++; t = S.dmg ? `${S.dmg} Schaden!` : 'Gut geübt!'; x = `${S.ok} von ${S.n} gleich richtig. Velvor hat noch ${P.hp} Leben.`; kn += `<button data-a="tageskampf">Noch ein Kampf</button>`; }
-  if (S.m === 'level') { const s = p >= .95 ? 3 : p >= .8 ? 2 : p >= .6 ? 1 : 0, id = S.x; P.sterne[id] = Math.max(sterne(id), s); t = s ? '★'.repeat(s) : 'Fast!'; const f = T[id].fach; x = `${S.ok} von ${S.n} gleich richtig${S.dmg ? `, ${S.dmg} Schaden` : ''}. ` + (s ? fachFertig(f) && !P.waechter[f.id] ? `Der Weg zum Wächter „${f.waechter[1]}“ ist frei!` : '' : 'Ab 6 von 10 gibt es den ersten Stern.'); kn += `<button data-a="level" data-x="${id}">Nochmal</button>`; }
+  if (S.m === 'level') { const s = p >= .95 ? 3 : p >= .8 ? 2 : p >= .6 ? 1 : 0, id = S.x; P.sterne[id] = Math.max(sterne(id), s); t = s ? '★'.repeat(s) : 'Fast!'; const f = T[id].fach; x = `${S.ok} von ${S.n} gleich richtig${S.dmg ? `, ${S.dmg} Schaden` : ''}. ` + (s ? fachFertig(f) && !P.waechter[f.id] ? `Der Weg zum Wächter „${f.waechter[1]}“ ist frei!` : '' : 'Ab 6 von 10 gibt es den ersten Stern.'); kn += `<button data-a="level" data-x="${id}">Nochmal</button>`; const ex = ERKLAER.find(e => e.themen.includes(id)); if (ex && p < .95) kn += `<button data-a="erk" data-x="${ex.id}">Verstehen: ${esc(ex.titel)}</button>`; }
   if (S.m === 'waechter') { const f = T[S.l[0].t].fach, win = S.ok >= 6; bildN = 'waechter:' + f.waechter[0]; if (win) P.waechter[f.id] = 1; t = win ? 'Wächter besiegt!' : 'Er steht noch'; x = `${S.ok} von 8 richtig. ` + (win ? alleWaechter() ? 'Alle sechs sind besiegt. Velvor hat keinen Schutz mehr!' : `${f.name} gehört wieder dir.` : 'Du brauchst 6. Übe die Level noch einmal und komm zurück.'); }
   if (S.m === 'endkampf') { const win = S.ok >= 10; if (win) { P.siege++; P.stufe++; P.max = Math.min(1600, 1000 + 200 * P.siege); P.hp = P.max; P.heute.schaden = G.TAGESMAX; } t = win ? 'Velvor ist besiegt!' : 'Velvor hält noch stand'; x = `${S.ok} von 12 richtig. ` + (win ? 'Was für ein Kampf! Er kommt stärker zurück, aber das schaffst du auch.' : 'Du brauchst 10. Versuch es gleich noch einmal oder übe erst.'); if (!win) kn += `<button data-a="endkampf">Nochmal</button>`; }
   if (S.m === 'weg') { t = 'Sauber gerechnet!'; x = `${S.dmg} Schaden.`; kn += `<button data-a="weg" data-x="${S.x}">Neue Aufgaben</button>`; }
@@ -153,6 +158,19 @@ function ende() {
   if (S.m === 'diktat' || S.m === 'ueb') { t = `${S.ok} von ${S.n} richtig`; x = `${S.dmg} Schaden.`; kn += `<button data-a="nav" data-x="schreiben">Zum Schreiben</button>`; }
   sichern(); R.innerHTML = `<div class="ende"><div class="fig">${zeichne(bildN)}</div><h1 tabindex="-1" id="frage">${t}</h1><p>${esc(x)}</p><div class="reihe">${kn}</div></div>`; scrollTo(0, 0); $('frage').focus({ preventScroll: true }); S = { ...S, fertig: true };
 }
+
+/* ---------- Verstehen ---------- */
+const ERK = {}; ERKLAER.forEach(e => ERK[e.id] = e);
+let E = null, erkZurueck = '', erkZurueckX = '';
+function erkStart(id) { const e = ERK[id]; E = { id, v: { ...(e.start || {}) }, zu: null, o: mix(e.check[1]), dmg: 0 };
+  (e.regler || []).forEach(([k, , , , st]) => E.v[k] = st); erkZeig(); erkCheck(); }
+function erkZeig() { const e = ERK[E.id]; let r; try { r = e.zeig(E.v); } catch (x) { r = ['', 'Diese Erklärung konnte nicht geladen werden.']; }
+  $('ebild').innerHTML = r[0]; $('etext').innerHTML = r[1];
+  (e.regler || []).forEach(([k]) => { const w = $(`er-${k}-w`); if (w) w.textContent = String(E.v[k]).replace('.', ','); });
+  for (const b of document.querySelectorAll('.knoepfe button')) b.setAttribute('aria-pressed', String(E.v[b.dataset.k]) === b.dataset.w); }
+function erkCheck() { const e = ERK[E.id], [f, l, x] = e.check, z = E.zu !== null, m = e.fach === 'Mathe';
+  $('echeck').innerHTML = `<p style="font-weight:800;font-size:19px;margin-bottom:12px">${tx(f, m)}</p><div class="antw">${E.o.map((o, i) => `<button data-a="echeck" data-x="${i}" ${z ? 'disabled' : ''} class="${z ? o === l[0] ? 'r' : i === E.zu ? 'f' : '' : ''}">${tx(o, m)}</button>`).join('')}</div>` + (z ? `<div id="echo" role="status" style="margin-top:16px"><h3>${E.o[E.zu] === l[0] ? 'Richtig!' + (E.dmg ? ` ${E.dmg} Schaden` : '') : 'Noch nicht'}</h3><p>${tx(x, m)}</p></div>` : '');
+  if (z) $('echo').scrollIntoView({ block: 'nearest' }); }
 
 /* ---------- Vokabeln, Texte ---------- */
 const vid = v => 'v-' + hash(v[0].toLowerCase() + '|' + v[1].toLowerCase());
@@ -163,7 +181,10 @@ const kopiere = async (s, info, feld) => { try { await navigator.clipboard.write
 
 /* ---------- Aktionen ---------- */
 const A = {
-  nav: x => geh(x), thema: x => geh('thema', x),
+  nav: (x, b) => b?.dataset.y ? geh(x, b.dataset.y) : geh(x),
+  erk(x, b) { erkZurueck = b?.dataset.z || (ansicht === 'erklaer' ? erkZurueck : ansicht === 'welt' ? 'verstehen' : ansicht); erkZurueckX = b?.dataset.y || ''; if (S?.fertig && S.m === 'level') { erkZurueck = 'thema'; erkZurueckX = S.x; } geh('erklaer', x); },
+  ek(x) { const [k, w] = x.split('|'); E.v[k] = isNaN(+w) ? w : +w; erkZeig(); },
+  echeck(x) { if (E.zu !== null) return; const e = ERK[E.id], r = E.o[+x] === e.check[1][0]; E.zu = +x; E.dmg = G.antwort(P, e.id, r, heute()); sichern(); erkCheck(); }, thema: x => geh('thema', x),
   abbruch() { const m = S.m, x = S.x; m === 'level' || m === 'weg' ? geh('thema', x) : geh(m === 'vok' ? 'vokabeln' : m === 'diktat' || m === 'ueb' ? 'schreiben' : 'welt'); },
   tageskampf() { tagPruefen(); los('tag', tagesfragen()); },
   level(x) { los('level', mix(T[x].liste).sort((a, b) => wert(a) - wert(b)).slice(0, 10), { x }); },
@@ -195,7 +216,8 @@ const A = {
   codeladen() { let p = null; try { p = pruef(JSON.parse(new TextDecoder().decode(Uint8Array.from(atob($('code').value.trim()), c => c.charCodeAt(0))))); } catch (e) {} if (!p) return $('cinfo').textContent = 'Dieser Code passt nicht. Hast du ihn ganz kopiert?'; P = p; tagPruefen(); zeigSeite('mehr'); $('cinfo').textContent = 'Fortschritt geladen!'; }
 };
 let geloescht = null;
-addEventListener('click', e => { const z = e.target.closest('.zone'); if (z && S && !S.fertig && S.zu === null && S.l[S.i]?.a === 'bild') return werte(z.dataset.z === S.l[S.i].z, z.dataset.z); const b = e.target.closest('[data-a]'); if (b && !b.disabled) A[b.dataset.a](b.dataset.x); });
+addEventListener('input', e => { if (e.target.dataset?.ek && E) { E.v[e.target.dataset.ek] = +e.target.value; erkZeig(); } });
+addEventListener('click', e => { const z = e.target.closest('.zone'); if (z && S && !S.fertig && S.zu === null && S.l[S.i]?.a === 'bild') return werte(z.dataset.z === S.l[S.i].z, z.dataset.z); const b = e.target.closest('[data-a]'); if (b && !b.disabled) A[b.dataset.a](b.dataset.x, b); });
 addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList?.contains('zone')) { e.preventDefault(); e.target.dispatchEvent(new MouseEvent('click', { bubbles: true })); } });
 addEventListener('submit', e => { e.preventDefault();
   if (e.target.id === 'vform') { const a = $('ven').value, b = $('vde').value; if (!a.trim() || !b.trim()) return $('vinfo').textContent = 'Bitte beide Felder ausfüllen.'; const n = eintragen([[a, b]]); zeigSeite('vokabeln'); $('vinfo').textContent = n ? `„${a.trim()}“ eingetragen.` : 'Das Wort steht schon in deiner Liste.'; $('ven').focus(); return; }

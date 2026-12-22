@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Velvor</title>
-<meta name="claude:search" content="Lernspiel für die 6. Klasse: Man beantwortet Aufgaben in Mathe, Deutsch, Englisch, Geschichte, Erdkunde und Bio und besiegt damit den rosa Pixeldrachen Velvor. Mit Leveln, Wächtern, Vokabeltrainer, Diktaten, Landkarten und Zeichnungen. Rosa-gelbe Klötzchenwelt fürs Handy. Auch: Lernapp, Quizspiel.">
+<meta name="claude:search" content="Lernspiel für die 6. Klasse mit interaktiven Erklärungen zum Ausprobieren: Man beantwortet Aufgaben in Mathe, Deutsch, Englisch, Geschichte, Erdkunde und Bio und besiegt damit den rosa Pixeldrachen Velvor. Mit Leveln, Wächtern, Vokabeltrainer, Diktaten, Landkarten und Zeichnungen. Rosa-gelbe Klötzchenwelt fürs Handy. Auch: Lernapp, Quizspiel.">
 <meta name="theme-color" content="#ffd96b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Velvor">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png">
 <style>
@@ -78,11 +78,28 @@ label{font-weight:800;display:block;margin:12px 0 4px}
 <main id="seite" class="w" hidden></main>
 
 <style>
-#nav{position:fixed;inset:auto 0 0;background:var(--weiss);border-top:4px solid var(--ink);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
-#nav button{flex:1 1 0;max-width:170px;box-shadow:none;background:none;border-radius:0;min-height:60px;padding:6px 2px;font-size:15px}#nav [aria-current=page]{background:var(--gelb)}
+.efrage{font:800 21px/1.35 Nunito,sans-serif;margin:8px 0 14px}
+.ebild{background:#fff;border:3px solid var(--ink);border-radius:6px;padding:10px;overflow:hidden}.ebild svg{max-height:52vh;margin:auto}
+.steuer{margin:14px 0 4px}.knoepfe{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 14px}.knoepfe button{min-height:44px;padding:6px 12px;font-size:16px}
+.knoepfe [aria-pressed=true]{background:var(--gelb);box-shadow:inset 0 -5px 0 #e0b23a,0 0 0 3px var(--ink)}
+input[type=range]{width:100%;height:44px;padding:0;border:0;background:none;accent-color:#d81b6a}
+.etext{background:var(--weiss);border:3px solid var(--ink);border-radius:6px;padding:14px 16px;margin-top:10px}.etext p+p{margin-top:10px}.etext .regel{margin:12px 0}
+.gross{font:800 26px/1.4 Nunito,sans-serif;margin-bottom:8px}
+.erkknopf{display:block;width:100%;text-align:left;background:var(--gelb);box-shadow:inset 0 -5px 0 #e0b23a,0 0 0 3px var(--ink);margin:0 0 16px;font-weight:400}
+.satz{font-size:22px;line-height:1.6;padding:16px 8px}.luecke{color:var(--pink);font-weight:800}mark{padding:0 6px;border-radius:4px;font-weight:800}mark.gut{background:#bfeedd}mark.schlecht{background:#ffd3cd;text-decoration:line-through}
+.wort{font:800 64px/1.2 Nunito,sans-serif;text-align:center;padding:10px 0 4px}.vl,.vk{color:#d81b6a;display:inline-block}.vl::after{content:"";display:block;height:9px;background:#d81b6a;margin:0 -10px;border-radius:5px}.vk::after{content:"";display:block;width:14px;height:14px;border-radius:50%;background:#d81b6a;margin:0 auto}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:12px 2px;align-items:center}.chip{padding:8px 12px;border:3px solid var(--ink);border-radius:6px;font-weight:800;font-size:19px}.chip.mini{padding:1px 7px;font-size:15px;border-width:2px}
+.chip.sub{background:#ffd23f}.chip.pra{background:#d81b6a;color:#fff}.chip.dat{background:#8fd0dc}.chip.akk{background:#a9d08a}.chip.zeit{background:#ffc2d4}.chip.ort{background:#e2b66b}.chip.punkt{border:0;padding:0;font-size:26px}
+.stelle{border-collapse:collapse;margin:8px auto;font-size:22px;font-weight:800}.stelle th,.stelle td{border:2px solid var(--ink);width:42px;height:48px;text-align:center}.stelle th{font-size:15px;background:var(--rosa)}.stelle .k{border-right:7px solid #d81b6a}.stelle td.z{background:var(--gelb)}
+.tagbalken{height:18px;border:3px solid var(--ink);border-radius:4px;background:#e2b66b;margin:14px 0 6px;display:flex;justify-content:flex-end}.tagbalken i{background:#d81b6a}
 </style>
-<nav id="nav" aria-label="Bereiche"><button data-a="nav" data-x="welt">Welt</button><button data-a="nav" data-x="vokabeln">Vokabeln</button><button data-a="nav" data-x="schreiben">Schreiben</button><button data-a="nav" data-x="mehr">Mehr</button></nav>
+<style>
+#nav{position:fixed;inset:auto 0 0;background:var(--weiss);border-top:4px solid var(--ink);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+#nav button{flex:1 1 0;max-width:170px;box-shadow:none;background:none;border-radius:0;min-height:60px;padding:6px 1px;font-size:14px}#nav [aria-current=page]{background:var(--gelb)}
+</style>
+<nav id="nav" aria-label="Bereiche"><button data-a="nav" data-x="welt">Welt</button><button data-a="nav" data-x="verstehen">Verstehen</button><button data-a="nav" data-x="vokabeln">Vokabeln</button><button data-a="nav" data-x="schreiben">Schreiben</button><button data-a="nav" data-x="mehr">Mehr</button></nav>
 
 <script src="regeln.js"></script><script src="kartendaten.js"></script><script src="grafiken.js"></script><script src="basis.js"></script><script src="inhalte.js"></script>
+<script src="erklaert.js"></script>
 <script src="app.js"></script>
 </body></html>

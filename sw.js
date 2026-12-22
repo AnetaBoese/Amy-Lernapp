@@ -1,5 +1,5 @@
 // Offline-Modus: lädt erst aus dem Netz (damit Updates ankommen), sonst aus dem Speicher.
-const CACHE = 'velvor-1', DATEIEN = ['./', 'index.html', 'app.js', 'regeln.js', 'inhalte.js', 'basis.js', 'grafiken.js', 'kartendaten.js', 'pixel.woff2', 'nunito-latin-400-normal.woff2', 'nunito-latin-800-normal.woff2', 'manifest.json', 'icon-180.png', 'icon-512.png'];
+const CACHE = 'velvor-2', DATEIEN = ['./', 'index.html', 'app.js', 'regeln.js', 'inhalte.js', 'basis.js', 'erklaert.js', 'grafiken.js', 'kartendaten.js', 'pixel.woff2', 'nunito-latin-400-normal.woff2', 'nunito-latin-800-normal.woff2', 'manifest.json', 'icon-180.png', 'icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(DATEIEN)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('velvor-') && x !== CACHE).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => { if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
