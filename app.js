@@ -109,7 +109,7 @@ let seitenX;
 
 /* ---------- Runden ---------- */
 // S: m = Modus (tag, level, waechter, endkampf, weg, vok, diktat, ueb), l = Aufgaben, i = aktuelle, n = gewertete Zahl
-function los(m, l, mehr) { S = { m, l, n: l.length, i: 0, ok: 0, dmg: 0, zu: null, schritt: 0, falsch: 0, tipp: '', reihe: [], ...mehr }; bericht = null; misch(); runde(); }
+function los(m, l, mehr) { S = { m, l, n: l.length, i: 0, ok: 0, dmg: 0, res: [], zu: null, schritt: 0, falsch: 0, tipp: '', reihe: [], ...mehr }; bericht = null; misch(); runde(); }
 const misch = () => { const q = S.l[S.i]; if (q) S.o = q.a === 'wahl' || q.a === 'ordnen' ? mix(q.l) : null; };
 const mathe = q => T[q.t]?.fach.id === 'mathe';
 const gegner = () => S.m === 'waechter' ? { b: 'waechter:' + T[S.l[0].t].fach.waechter[0], n: T[S.l[0].t].fach.waechter[1], p: 100 * Math.max(0, 1 - S.ok / 6) } : S.m === 'endkampf' ? { b: 'velvor', n: 'Velvor', p: 100 * Math.max(0, 1 - S.ok / 10) } : { b: 'velvor', n: 'Velvor', p: 100 * P.hp / P.max };
@@ -127,7 +127,11 @@ function rede(s, lang, tempo) { try { speechSynthesis.cancel(); const u = new Sp
 function runde(tr) {
   $('welt').hidden = $('nav').hidden = true; const R = $('seite'); R.hidden = false;
   const q = S.l[S.i]; if (!q) return ende();
-  const g = gegner(), z = S.zu !== null, m = mathe(q); let h = `<div id="kopf"><button data-a="abbruch" aria-label="Runde beenden">Ende</button><div><b>${esc(g.n)}</b><div class="hp"><i style="width:${g.p}%"></i></div><span class="leise">${S.i < S.n ? `Aufgabe ${S.i + 1} von ${S.n}` : 'Fehler verbessern'}</span></div><div>${zeichne(g.b)}</div></div>`;
+  const g = gegner(), z = S.zu !== null, m = mathe(q); const res = S.res || [], segs = Array.from({ length: S.n }, (_, i) => `<i class="${res[i] === true ? 'r' : res[i] === false ? 'f' : i === S.i ? 'jetzt' : ''}"></i>`).join('');
+  const boss = S.m === 'waechter' || S.m === 'endkampf', noch = Math.max(0, (S.m === 'waechter' ? 6 : 10) - S.ok);
+  const unten = boss ? `<div class="zeile2"><span>${esc(g.n)}: noch ${noch} ${noch === 1 ? 'Treffer' : 'Treffer'} bis zum Sieg</span><div class="hp"><i style="width:${g.p}%"></i></div></div>`
+    : `<div class="zeile2"><span>Schaden heute: <b>${P.heute.schaden}</b> / ${G.TAGESMAX}${S.dmg ? ` · diese Runde +${S.dmg}` : ''}</span><div class="hp schaden"><i style="width:${Math.min(100, 100 * P.heute.schaden / G.TAGESMAX)}%"></i></div></div>`;
+  let h = `<div id="kopf"><button data-a="abbruch" aria-label="Runde beenden">Ende</button><div><div class="segs" role="img" aria-label="${res.filter(x => x === true).length} von ${S.n} richtig">${segs}</div><span class="leise">${S.i < S.n ? `Aufgabe ${S.i + 1} von ${S.n}` : 'Fehler verbessern'}</span></div><div>${zeichne(g.b)}</div></div>${unten}`;
   const echo = (titel, text, knopf = 'Weiter') => `<div id="echo" role="status"><h3>${titel}</h3>${text ? `<p>${text}</p>` : ''}<button class="haupt" data-a="weiter">${knopf}</button></div>`;
   const treffer = S.letzt ? ` ${S.letzt} Schaden` : '';
   if (q.a === 'weg') { const s = q.schritte[S.schritt];
@@ -153,7 +157,7 @@ function runde(tr) {
   else if (!tr) { if (q.a === 'weg' && S.schritt) $('ein')?.focus(); else { scrollTo(0, 0); $('frage').focus({ preventScroll: true }); } }
 }
 // Antwort verbuchen
-function werte(richtig, zu = richtig ? 1 : 0) { const q = S.l[S.i], wdh = S.i >= S.n; S.zu = zu; S.ok1 = richtig; S.letzt = G.antwort(P, q.id, richtig, heute(), wdh);
+function werte(richtig, zu = richtig ? 1 : 0) { const q = S.l[S.i], wdh = S.i >= S.n; S.zu = zu; S.ok1 = richtig; if (!wdh) S.res[S.i] = richtig; S.letzt = G.antwort(P, q.id, richtig, heute(), wdh);
   if (S.m === 'endkampf' || S.m === 'waechter') { if (richtig) S.ok++; } else if (richtig && !wdh) S.ok++;
   S.dmg += S.letzt; if (!richtig && !wdh && !['waechter', 'endkampf', 'diktat', 'ueb'].includes(S.m)) S.l.push(q); sichern(); runde(richtig); }
 
@@ -203,13 +207,13 @@ const A = {
   waechterinfo(x) { const f = I.faecher.find(f => f.id === x); if (fachFertig(f)) return los('waechter', mix(f.themen.flatMap(t => T[t.id].liste)).slice(0, 8)); bericht = null; welt(); $('heute').insertAdjacentHTML('afterbegin', `<div class="hinweis" role="status"><b>${esc(f.waechter[1])} wartet noch.</b> Hol in jedem Level von ${esc(f.name)} bis zum aktuellen Kapitel mindestens einen Stern.</div>`); $('heute').scrollIntoView({ block: 'center' }); },
   endkampf() { los('endkampf', mix(I.faecher.flatMap(f => mix(f.themen.flatMap(t => T[t.id].liste)).slice(0, 2)))); },
   weg(x) { los('weg', [1, 2, 3].map((_, i) => ({ a: 'weg', t: x, id: `w-${x}-${i}`, ...T[x].weg() })), { x }); },
-  weiter() { Object.assign(S, { zu: null, letzt: 0, schritt: 0, falsch: 0, tipp: '', reihe: [], ein: '', diff: null }); S.i++; try { speechSynthesis.cancel(); } catch (e) {} misch(); runde(); },
+  weiter() { Object.assign(S, { hatteFehler: false, zu: null, letzt: 0, schritt: 0, falsch: 0, tipp: '', reihe: [], ein: '', diff: null }); S.i++; try { speechSynthesis.cancel(); } catch (e) {} misch(); runde(); },
   wahl(x) { if (S.zu === null) werte(S.o[+x] === S.l[S.i].l[0], +x); },
   ordne(x) { S.reihe.push(S.o[+x]); const q = S.l[S.i]; if (S.reihe.length === q.l.length) werte(q.l.every((v, i) => v === S.reihe[i])); else runde(true); },
   ordnezurueck() { S.reihe.pop(); runde(true); },
   rechne(x) { const q = S.l[S.i], s = q.schritte[S.schritt], n = v => String(v).trim().toLowerCase().replace(/[°\s]/g, '').replace(',', '.'), a = n(x), b = n(s.a); if (!a) return;
-    if (a === b || (Number.isFinite(+a) && Math.abs(+a - +b) < 1e-9)) { S.schritt++; S.tipp = ''; S.falsch = 0; if (S.schritt === q.schritte.length) { S.ok++; S.letzt = G.schaden(P, G.GELERNT, heute()); S.dmg += S.letzt; sichern(); } }
-    else { S.falsch++; S.tipp = (S.falsch > 1 ? `Die Lösung ist ${String(s.a).replace('.', ',')}. ` : 'Noch nicht. ') + 'Tipp: ' + s.tipp; } runde(); },
+    if (a === b || (Number.isFinite(+a) && Math.abs(+a - +b) < 1e-9)) { S.schritt++; S.tipp = ''; S.falsch = 0; if (S.schritt === q.schritte.length) { S.ok++; S.res[S.i] = S.falsch === 0 && !S.hatteFehler; S.letzt = G.schaden(P, G.GELERNT, heute()); S.dmg += S.letzt; sichern(); } }
+    else { S.falsch++; S.hatteFehler = true; S.tipp = (S.falsch > 1 ? `Die Lösung ist ${String(s.a).replace('.', ',')}. ` : 'Noch nicht. ') + 'Tipp: ' + s.tipp; } runde(); },
   vueben(x) { const l = (x === 'eigene' ? P.vok : I.vokabeln).map(v => ({ a: 'vok', en: v[0], de: v[1], id: vid(v) })); los('vok', mix(l).sort((a, b) => wert(a) - wert(b)).slice(0, 10)); },
   vviele() { const z = $('vviele').value.split('\n').filter(s => s.trim()), l = z.map(s => s.split(/\s*[=;\t]\s*|\s+[–-]\s+/)).filter(a => a.length >= 2 && a[0].trim() && a[1].trim()), n = eintragen(l.map(a => [a[0], a[1]])); zeigSeite('vokabeln'); $('vinfo').textContent = `${n} eingetragen${z.length > n ? `, ${z.length - n} übersprungen (doppelt oder ohne „=“)` : ''}.`; },
   vweg(x) { const [v] = P.vok.splice(+x, 1); delete P.q[vid(v)]; sichern(); const y = scrollY; zeigSeite('vokabeln'); scrollTo(0, y); geloescht = v; $('vinfo').innerHTML = `„${esc(v[0])}“ gelöscht. <button data-a="vzurueck">Rückgängig</button>`; $('vinfo').scrollIntoView({ block: 'center' }); },
@@ -219,7 +223,7 @@ const A = {
   vor(x) { rede(S.l[S.i].s, 'de-DE', +x); },
   blitz() { const e = $('blitz'), q = S.l[S.i]; e.textContent = q.s; setTimeout(() => { if (S?.l[S.i] === q && $('blitz')) $('blitz').textContent = ''; }, 5000); },
   papier() { const q = S.l[S.i]; if (q.a === 'ueb') { S.zu = 2; S.diff = null; runde(); } else { S.zu = 2; const R = $('seite'); $('aform').remove(); R.querySelector('[data-a=papier]').remove(); R.insertAdjacentHTML('beforeend', `<div class="hinweis" role="status"><h3>So ist es richtig</h3><p style="font-size:20px;margin-top:6px">${esc(q.s)}</p></div><p style="margin:14px 0">Vergleiche Wort für Wort. Auch Kommas zählen.</p><div class="reihe"><button class="haupt" data-a="selbst" data-x="1">Alles richtig</button><button data-a="selbst" data-x="0">Ich hatte Fehler</button></div>`); } },
-  selbst(x) { const r = x === '1'; S.zu = null; const q = S.l[S.i]; S.letzt = G.antwort(P, q.id, r, heute(), true); if (r) S.ok++; S.dmg += S.letzt; sichern(); A.weiter(); },
+  selbst(x) { const r = x === '1'; S.zu = null; const q = S.l[S.i]; if (S.i < S.n) S.res[S.i] = r; S.letzt = G.antwort(P, q.id, r, heute(), true); if (r) S.ok++; S.dmg += S.letzt; sichern(); A.weiter(); },
   uebersetzen(x) { los('ueb', I.uebersetzen.find(d => d.id === x).saetze.map(([f, l], i) => ({ a: 'ueb', f, l, id: `${x}-${i}` }))); },
   frei: x => geh('frei', x),
   freifertig(x) { const a = I.schreiben.find(s => s.id === x), n = parseInt($('fzahl').textContent), off = a.check.filter((_, i) => !$('fc' + i).checked).length; const i = $('finfo'); if (n < a.min) return i.textContent = `Noch ${a.min - n} Wörter bis zum Ziel.`; if (off) return i.textContent = `Hake erst alle Punkte ab, ${off} ${off === 1 ? 'fehlt' : 'fehlen'} noch.`; if (P.heute.text) return i.textContent = 'Gespeichert. Schaden gibt es für einen Text pro Tag.'; P.heute.text = 1; const s = G.schaden(P, 30, heute()); sichern(); i.textContent = s ? `Stark! ${s} Schaden für Velvor.` : "Stark! Gespeichert. Mehr Schaden geht heute nicht."; },
