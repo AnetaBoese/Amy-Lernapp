@@ -31,6 +31,7 @@ function pruef(o) {
   for (const [k, v] of Object.entries(o.q || {})) if (idOk(k) && v) p.q[k] = { b: zahl(v.b, 0, 5, 0), d: tagOk(v.d), f: tagOk(v.f) };
   for (const [k, v] of Object.entries(o.sterne || {})) if (idOk(k)) p.sterne[k] = zahl(v, 0, 3, 0);
   for (const k in o.krone || {}) if (idOk(k)) p.krone[k] = 1;
+  if (o.kopf && typeof o.kopf === 'object') { p.kopf = { s: {}, skin: /^[a-z]{1,12}$/.test(o.kopf.skin) ? o.kopf.skin : 'stern' }; for (const [k, v] of Object.entries(o.kopf.s || {})) if (/^\d{1,2}$/.test(k)) p.kopf.s[k] = zahl(v, 0, 3, 0); }
   for (const k in o.waechter || {}) if (idOk(k)) p.waechter[k] = 1;
   for (const [k, v] of Object.entries(o.jetzt || {})) if (KAP[k]) p.jetzt[k] = zahl(v, 0, KAP[k].length - 1, 0);
   for (const v of (Array.isArray(o.vok) ? o.vok : []).slice(0, 2000)) if (Array.isArray(v) && v[0] && v[1]) p.vok.push([String(v[0]).slice(0, 120), String(v[1]).slice(0, 120)]);
@@ -79,6 +80,7 @@ function welt() {
 /* ---------- Seiten ---------- */
 const zurueck = '<button data-a="nav" data-x="welt">Zurück</button>';
 const SEITEN = {
+  kopf: () => KOPF.seite(),
   thema(id) { const t = T[id], i = t.fach.themen.findIndex(x => x.id === id), zu = !offen(t.fach, i), m = t.fach.id === 'mathe';
     return `${zurueck}<h1 style="margin-top:20px">${esc(t.name)}</h1><p class="leise">${esc(t.fach.name)}, Kapitel ${kapVon(id) + 1}: ${esc(KAP[t.fach.id][kapVon(id)].n)}. ${esc(t.kurz)}</p>${zu ? `<p class="hinweis" style="margin-top:14px">Dieses Kapitel kommt in der Schule erst später. Du kannst trotzdem schon üben. Wenn ihr es jetzt habt, markiere es auf der Seite „${esc(t.fach.name)}“.</p>` : ''}${t.g ? `<div class="bild">${zeichne(t.g)}</div>` : ''}<ul class="regel">${t.regel.map(r => `<li>${tx(r, m)}</li>`).join('')}</ul>${ERKLAER.filter(e => e.themen.includes(id)).map(e => `<button class="erkknopf" data-a="erk" data-x="${e.id}" data-z="thema" data-y="${id}"><b>Verstehen:</b> ${esc(e.titel)}</button>`).join('')}<div class="reihe"><button class="haupt" data-a="level" data-x="${id}">Level spielen</button>${t.weg ? `<button data-a="weg" data-x="${id}">Rechenweg üben</button>` : ''}</div>${t.profi.length ? sterne(id) >= 3 ? `<div class="hinweis" style="margin-top:16px"><h3>${krone(id) ? '👑 Profi geschafft!' : '👑 Profi-Stufe freigeschaltet'}</h3><p style="margin-top:6px">Knifflige Aufgaben, und Zahlen tippst du selbst ein. Ab 8 von 10 gibt es die Krone. Profi-Aufgaben kommen ab jetzt auch im Tageskampf vor.</p><button class="haupt" style="margin-top:10px" data-a="profi" data-x="${id}">${krone(id) ? 'Profi nochmal' : 'Profi-Stufe spielen'}</button></div>` : `<p class="leise" style="margin-top:14px">👑 Mit 3 Sternen schaltest du die Profi-Stufe frei.</p>` : ''}<p class="leise" style="margin-top:18px">1 Stern ab 60 %, 2 Sterne ab 80 %, 3 Sterne ab 95 % richtig.</p>`; },
   fach(id) { const f = I.faecher.find(x => x.id === id), j = jetzt(f);
@@ -111,7 +113,7 @@ const SEITEN = {
     <p class="hinweis" style="margin-top:26px">Velvor ist privat erstellt und kostenlos, ohne Gewähr. Du hast einen Fehler gefunden? Sag es der Person, die dir den Link geschickt hat.</p><p class="leise" style="margin-top:14px;font-size:15px">Aufgaben selbst geschrieben, nach üblichen Themen der 6. Klasse. Stand: ${I.stand}. Karten: Natural Earth.</p>`; }
 };
 function zeigSeite(name, x) { $('welt').hidden = true; $('nav').hidden = false; $('seite').hidden = false; $('seite').innerHTML = SEITEN[name](x); if (name === 'frei') woerter(); if (name === 'erklaer') erkStart(x); scrollTo(0, 0); }
-function geh(n, x) { S = null; ansicht = n; seitenX = x; tagPruefen(); for (const b of $('nav').children) b.dataset.x === n ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
+function geh(n, x) { S = null; KOPF.stopp(); ansicht = n; seitenX = x; tagPruefen(); for (const b of $('nav').children) b.dataset.x === n ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
   if (n === 'welt') { $('seite').hidden = true; $('welt').hidden = $('nav').hidden = false; welt(); scrollTo(0, 0); } else zeigSeite(n, x); }
 let seitenX;
 
@@ -266,6 +268,7 @@ addEventListener('visibilitychange', () => { if (!document.hidden && ansicht ===
 
 /* ---------- Start ---------- */
 const hot = window.claude?.hot;
+KOPF.init({ P: () => P, sichern: () => sichern(), zeige: h => { $('seite').innerHTML = h; scrollTo(0, 0); }, nav: () => geh('kopf') });
 const start = d => { if (d?.S && d.S.l && !d.S.fertig) { tagPruefen(); S = d.S; runde(); } else geh(SEITEN[d?.ansicht] ? d.ansicht : 'welt', d?.seitenX); };
 hot?.snapshot?.(() => ({ S, ansicht, seitenX })); hot?.ready ? hot.ready(start) : start(hot?.data);
 // Offline-Modus: klappt auf der eigenen Adresse (z. B. GitHub Pages), nicht in der Vorschau bei Claude
